@@ -5,12 +5,57 @@ public class TotemInventory : ModLet
     private const string TotemInventoryKey = "WarpNetworkReimagined.TotemInventory";
     private const char InventoryItemSplitCharacter = '|';
     private const char CountIdSeparator = ' ';
+    private Dictionary<string, string>? spaceCoreTotemsCache = null;
 
     public override void Entry(ModEntry mod)
     {
         base.Entry(mod);
 
         mod.Helper.Events.Player.InventoryChanged += this.PlayerOnInventoryChanged;
+        mod.Helper.Events.GameLoop.DayStarted += (sender, args) => { this.spaceCoreTotemsCache = null; };
+    }
+
+    private Dictionary<string,string> GetSpaceCoreWarpInfos()
+    {
+        Dictionary<string,string> result = new();
+
+        var objExtData = Game1.content.Load<System.Collections.IDictionary>(
+            "spacechase0.SpaceCore/ObjectExtensionData");
+
+        if (objExtData is null)
+        {
+            return result;
+        }
+
+        foreach (string objectName in objExtData.Keys)
+        {
+            object extensionData = objExtData[objectName]!;
+
+            object? totemWarp = extensionData.GetType().GetProperty("TotemWarp")?.GetValue(extensionData);
+            if (totemWarp == null)
+            {
+                continue;
+            }
+
+            string? location = (string?)totemWarp.GetType().GetProperty(I("Location"))?.GetValue(totemWarp);
+            if (location == null)
+            {
+                this.LogWarningOnce($"In ObjectExtensionData, '{objectName} says it's a warp totem, but it doesn't specify a location");
+            }
+            else
+            {
+                result.Add(objectName, location);
+            }
+        }
+
+        return result;
+    }
+
+    public string? TryGetLocationForTotem(StardewValley.Object totem)
+    {
+        this.spaceCoreTotemsCache ??= this.GetSpaceCoreWarpInfos();
+        this.spaceCoreTotemsCache.TryGetValue(totem.ItemId, out string? locationName);
+        return locationName;
     }
 
     public void CheckPlayerInventoryForTotems()
@@ -135,7 +180,10 @@ public class TotemInventory : ModLet
 
     private bool IsWarpTotem(StardewValley.Object item)
     {
-        return item.GetContextTags().Contains(I("totem_item"))
-            && item.Name.StartsWith(I("Warp Totem: "));
+        this.spaceCoreTotemsCache ??= this.GetSpaceCoreWarpInfos();
+
+        return this.spaceCoreTotemsCache.ContainsKey(item.Name)
+               || (item.GetContextTags().Contains(I("totem_item"))
+                   && item.Name.StartsWith(I("Warp Totem: ")));
     }
 }

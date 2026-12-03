@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using xTile.Dimensions;
 
 namespace WarpNetworkReimagined;
@@ -123,7 +124,7 @@ public class WarpDestination
         foreach (var totem in ModEntry.Instance.TotemInventory.GetTotemInventory())
         {
             var inferredLocation = WarpDestination.FindLocationForTotem(totem);
-            ModEntry.Instance.WriteToLog(IF($"Inferred location name of {totem.QualifiedItemId} ({totem.Name}) is {inferredLocation}"), LogLevel.Warn, false);
+            ModEntry.Instance.WriteToLog(IF($"Inferred location name of {totem.QualifiedItemId} ({totem.Name}) is {inferredLocation?.Name}"), LogLevel.Warn, false);
 
             // Add the totem as a way to get to the destination unless there is already an obelisk method.
             if (!obeliskLocationNames.Any(o => o == inferredLocation?.Name))
@@ -203,11 +204,25 @@ public class WarpDestination
             }
         }
 
+        string? locationName = ModEntry.Instance.TotemInventory.TryGetLocationForTotem(totem);
+        if (locationName is not null)
+        {
+            location = Game1.getLocationFromName(locationName) ?? Game1.getLocationFromName(locationName, isStructure: true);
+            if (location is null)
+            {
+                ModEntry.Instance.LogWarning($"Spacecore totem: {totem.QualifiedItemId} specifies the target location as {locationName}, but that doesn't seem to be a location in the game.");
+            }
+            else
+            {
+                return location;
+            }
+        }
+
         // Failing that, try and see if the name pattern works.
         Match m = WarpDestination.totemNameRegex.Match(totem.Name);
         if (m.Success)
         {
-            string locationName = m.Groups[I("target")].Value;
+            locationName = m.Groups[I("target")].Value;
             location = Game1.getLocationFromName(locationName) ?? Game1.getLocationFromName(locationName, isStructure: true);
         }
 
