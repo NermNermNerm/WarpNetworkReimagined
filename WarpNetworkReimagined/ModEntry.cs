@@ -71,22 +71,10 @@ public class ModEntry
         {
             e.LoadFromModFile<Texture2D>("assets/1x1_Sprites.png", AssetLoadPriority.Exclusive);
         }
-        // else if (e.NameWithoutLocale.IsEquivalentTo(ModEntry.PortraitsPseudoPath))
-        // {
-        //     e.LoadFromModFile<Texture2D>("assets/portraits.png", AssetLoadPriority.Exclusive);
-        // }
         else if (e.NameWithoutLocale.IsEquivalentTo(TwoTileSpritesPseudoPath))
         {
             e.LoadFromModFile<Texture2D>("assets/Sprites.png", AssetLoadPriority.Exclusive);
         }
-
-        // else if (e.NameWithoutLocale.StartsWith("Characters/Dialogue/"))
-        // {
-        //     e.Edit(editor =>
-        //     {
-        //         ConversationKeys.EditAssets(e.NameWithoutLocale, editor.AsDictionary<string, string>().Data);
-        //     });
-        // }
     }
 
 

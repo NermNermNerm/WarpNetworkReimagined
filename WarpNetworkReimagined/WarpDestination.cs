@@ -118,9 +118,13 @@ public class WarpDestination
             }
         }
 
+        ModEntry.Instance.WriteToLog(IF($"obelisk location names:\n{string.Join("\n", obeliskLocationNames)}"), LogLevel.Warn, false);
+
         foreach (var totem in ModEntry.Instance.TotemInventory.GetTotemInventory())
         {
             var inferredLocation = WarpDestination.FindLocationForTotem(totem);
+            ModEntry.Instance.WriteToLog(IF($"Inferred location name of {totem.QualifiedItemId} ({totem.Name}) is {inferredLocation}"), LogLevel.Warn, false);
+
             // Add the totem as a way to get to the destination unless there is already an obelisk method.
             if (!obeliskLocationNames.Any(o => o == inferredLocation?.Name))
             {

@@ -78,7 +78,7 @@ public class TotemInventory : ModLet
                 this.LogError($"The warp totem inventory custom data contained an improperly formatted line, '{entryPair}'.  Skipping it.");
                 anyWarnings = true;
             }
-            else
+            else if (quantity > 0)
             {
 
                 var item = ItemRegistry.Create(parts[1], quantity);
@@ -107,7 +107,7 @@ public class TotemInventory : ModLet
     {
         Game1.CustomData[TotemInventory.TotemInventoryKey] = string.Join(
             TotemInventory.InventoryItemSplitCharacter,
-            totems.Select(o => IF($"{o.Stack}{TotemInventory.CountIdSeparator}{o.QualifiedItemId}"))
+            totems.Where(o => o.Stack > 0).Select(o => IF($"{o.Stack}{TotemInventory.CountIdSeparator}{o.QualifiedItemId}"))
         );
     }
 
@@ -117,6 +117,7 @@ public class TotemInventory : ModLet
     /// <param name="totem">The totem that was used.</param>
     public void ReduceCount(StardewValley.Object totem)
     {
+        this.LogWarning($"Totem inventory was: {Game1.CustomData[TotemInventory.TotemInventoryKey]}");
         var allTotems = this.GetTotemInventory();
 
         var item = allTotems.First(t => t.QualifiedItemId == totem.QualifiedItemId);
@@ -126,8 +127,10 @@ public class TotemInventory : ModLet
         }
 
         --item.Stack;
+        this.LogWarning($"Item changed: {item.Name} to stack size: {item.Stack}");
 
         this.SaveTotemInventory(allTotems);
+        this.LogWarning($"Set totem inventory is now: {Game1.CustomData[TotemInventory.TotemInventoryKey]}");
     }
 
     private bool IsWarpTotem(StardewValley.Object item)
