@@ -37,6 +37,7 @@ public class ModEntry
     public readonly Marionberry Marionberry = new();
     public readonly Return Return = new();
     public readonly CutScenes CutScenes = new();
+    public readonly Resolver Resolver = new();
 
     public ModEntry() { }
 
@@ -63,6 +64,7 @@ public class ModEntry
         this.Marionberry.Entry(this);
         this.Return.Entry(this);
         this.CutScenes.Entry(this);
+        this.Resolver.Entry(this);
     }
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)

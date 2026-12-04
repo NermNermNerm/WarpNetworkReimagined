@@ -60,8 +60,7 @@ public class CraftedTotemMultiplier : ModLet
                 continue;
             }
 
-            if (item.GetContextTags().Contains("totem_item")
-                && item.Name.StartsWith(I("Warp "), StringComparison.InvariantCulture))
+            if (this.Mod.Resolver.IsWarpTotem(item))
             {
                 string yieldQuantityStr = match.Groups[I("quantity")].Value;
                 int yieldQuantity = string.IsNullOrEmpty(yieldQuantityStr) ? 1 : int.Parse(yieldQuantityStr);

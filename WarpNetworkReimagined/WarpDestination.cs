@@ -55,9 +55,6 @@ public class WarpDestination
         }
     }
 
-    private static readonly Regex obeliskDefaultActionPattern =
-        new Regex(@"^\s*ObeliskWarp\s+(?<destinationLocation>[^\s]+) ", RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-
     public static List<WarpDestination> GetDestinationsForMenu()
     {
         List<WarpDestination> destinations = new();
@@ -73,7 +70,7 @@ public class WarpDestination
         {
             // This is pretty much a fallback, in case the user hasn't set a warp spot for the farm.
             var frontDoorSpot = Utility.getHomeOfFarmer(Game1.player).getFrontDoorSpot();
-            obeliskLocationNames.Add(I("Farm"));
+            obeliskLocationNames.Add(Game1.getFarm().Name);
             destinations.Add(new WarpDestination(
                     Game1.getFarm(),
                     null,
@@ -82,32 +79,11 @@ public class WarpDestination
                 );
             foreach (var building in Game1.getFarm().buildings)
             {
-                var data = building.GetData();
-                if (data is null) continue;
-
-                string? defaultAction = data.DefaultAction;
-                if (defaultAction is not null)
+                if (ModEntry.Instance.Resolver.TryGetObeliskTarget(building, out var destination, out string? defaultAction) && !obeliskLocationNames.Contains(destination.Name))
                 {
-                    defaultAction = TokenParser.ParseText(defaultAction); // I can't imagine how this would do anything for obelisks, but the base game does it for all buildings.
-                    Match m = WarpDestination.obeliskDefaultActionPattern.Match(defaultAction);
-                    if (m.Success)
-                    {
-                        string locationName = m.Groups[I("destinationLocation")].Value!;
-
-                        GameLocation? targetLocation = Game1.getLocationFromName(locationName);
-                        if (targetLocation is null)
-                        {
-                            ModEntry.Instance.LogWarning($"Found a building on the farm that looks like an obelisk, '{data.Name}', but it's targetting an unknown location, '{locationName}'.");
-                        }
-                        else if (!obeliskLocationNames.Contains(locationName))
-                        {
-                            obeliskLocationNames.Add(locationName);
-                            destinations.Add(new WarpDestination(targetLocation, null, defaultAction, null));
-                        }
-                    }
-                    // else it's not an obelisk
+                    destinations.Add(new WarpDestination(destination, null, defaultAction, null));
+                    obeliskLocationNames.Add(destination.Name);
                 }
-                // else it's not an obelisk
             }
         }
 
@@ -123,8 +99,8 @@ public class WarpDestination
 
         foreach (var totem in ModEntry.Instance.TotemInventory.GetTotemInventory())
         {
-            var inferredLocation = WarpDestination.FindLocationForTotem(totem);
-            ModEntry.Instance.WriteToLog(IF($"Inferred location name of {totem.QualifiedItemId} ({totem.Name}) is {inferredLocation?.Name}"), LogLevel.Warn, false);
+            var inferredLocation = ModEntry.Instance.Resolver.TryGetLocationForTotem(totem);
+            ModEntry.Instance.LogWarning($"Inferred location name of {totem.QualifiedItemId} ({totem.Name}) is {inferredLocation?.Name}");
 
             // Add the totem as a way to get to the destination unless there is already an obelisk method.
             if (!obeliskLocationNames.Any(o => o == inferredLocation?.Name))
@@ -132,7 +108,6 @@ public class WarpDestination
                 destinations.Add(new WarpDestination(inferredLocation, totem, null, null));
             }
         }
-
 
         int destinationComparer(WarpDestination lhs, WarpDestination rhs)
         {
@@ -176,63 +151,6 @@ public class WarpDestination
     /// </summary>
     private static string LocationDisplayName(GameLocation location)
         => location.Name == "IslandSouth" ? L("Ginger Island") : location.DisplayName;
-
-    private static readonly Regex totemNameRegex = new Regex("^Warp Totem: (?<target>.*)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    private static GameLocation? FindLocationForTotem(StardewValley.Object totem)
-    {
-        // AFAIK, the base game offers you no reliable way to know where a totem is going to go,
-        //  as they're hard-coded.  There's an unreliable way, as the non-translated "Name" property
-        //  usually is 'Warp Totem: <location>' where <location> may be the name of the location.
-        switch (totem.QualifiedItemId)
-        {
-            case "(O)688": return Game1.getFarm();
-            case "(O)689": return Game1.getLocationFromName("mountain");
-            case "(O)690": return Game1.getLocationFromName("beach");
-            case "(O)261": return Game1.getLocationFromName("desert");
-            case "(O)886": return Game1.getLocationFromName("islandsouth");
-        }
-
-        // See if it's a custom totem where the author tagged it with a destination.
-        GameLocation? location = null;
-        if (totem.modData.TryGetValue("WarpNetworkReimagined.Target", out string targetValue))
-        {
-            location = Game1.getLocationFromName(targetValue);
-            if (location is null)
-            {
-                ModEntry.Instance.LogErrorOnce($"The mod that inserted {totem.QualifiedItemId} set WarpNetworkReimagined.Target to '{targetValue}', but that doesn't seem to be a location name.");
-            }
-        }
-
-        string? locationName = ModEntry.Instance.TotemInventory.TryGetLocationForTotem(totem);
-        if (locationName is not null)
-        {
-            location = Game1.getLocationFromName(locationName) ?? Game1.getLocationFromName(locationName, isStructure: true);
-            if (location is null)
-            {
-                ModEntry.Instance.LogWarning($"Spacecore totem: {totem.QualifiedItemId} specifies the target location as {locationName}, but that doesn't seem to be a location in the game.");
-            }
-            else
-            {
-                return location;
-            }
-        }
-
-        // Failing that, try and see if the name pattern works.
-        Match m = WarpDestination.totemNameRegex.Match(totem.Name);
-        if (m.Success)
-        {
-            locationName = m.Groups[I("target")].Value;
-            location = Game1.getLocationFromName(locationName) ?? Game1.getLocationFromName(locationName, isStructure: true);
-        }
-
-        if (location is null)
-        {
-            ModEntry.Instance.LogWarningOnce($"Can't figure out the target of a warp totem called: {totem.Name}  -- qiid: {totem.QualifiedItemId}");
-        }
-
-        return location;
-    }
 
 
     public void DoWarp()
