@@ -376,7 +376,7 @@ public class WarpShop  : ModLet
 
     void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
-        if (Game1.paused || Game1.activeClickableMenu is not null )
+        if (Game1.paused)
         {
             return;
         }
@@ -384,8 +384,19 @@ public class WarpShop  : ModLet
         if (!Game1.hasLoadedGame || !Context.IsWorldReady || Game1.currentLocation?.Name != I("Mountain")
             || (Game1.eventUp && true != Game1.CurrentEvent?.id?.StartsWith(I("WarpNetworkReimagined.")) && "-1" != Game1.CurrentEvent?.id))
         {
+            this.boothAnimations.Clear();
             this.norvinText = null;
-            this.currentAnimationFrame = BoothAnimationFrame.Empty;
+            if (this.currentAnimationFrame != BoothAnimationFrame.Empty)
+            {
+                if (Game1.getLocationFromName("Mountain") is not null)
+                {
+                    this.SetBoothFrame(BoothAnimationFrame.Empty);
+                }
+                else
+                {
+                    this.currentAnimationFrame = BoothAnimationFrame.Empty;
+                }
+            }
             return;
         }
 
@@ -447,7 +458,13 @@ public class WarpShop  : ModLet
         }
 
         // Maybe yell at the player
-        if (!Game1.eventUp && this.IsNorvinPresent && this.norvinText is null && this.boothAnimations.Count == 0 && !this.HasPaidToll && Game1.random.Next(60 * 10 /* about 10 a second interval */) == 0)
+        if (!Game1.eventUp
+            && this.IsNorvinPresent
+            && this.norvinText is null
+            && this.boothAnimations.Count == 0
+            && !this.HasPaidToll
+            && Game1.activeClickableMenu is null
+            && Game1.random.Next(60 * 10 /* about 10 a second interval */) == 0)
         {
             var nearestFarmer = Utility.isThereAFarmerWithinDistance(new Vector2(WarpShop.BoothLocationX + (WarpShop.BoothWidthInTiles>>1), WarpShop.BoothLocationY + (WarpShop.BoothHeightInTiles>>1)), 25, mountain);
             int durationInTicks = WarpShop.MessageDurationInMs * 60 / 1000;
