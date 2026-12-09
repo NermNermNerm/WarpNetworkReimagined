@@ -376,16 +376,25 @@ public class WarpShop  : ModLet
 
     void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
-        // TODO: Used to have `Game1.eventUp` in here, but perhaps what we want is to say 'Game1.eventUp && event is not our event'.
-        if (!Game1.hasLoadedGame || !Context.IsWorldReady || Game1.paused || Game1.activeClickableMenu is not null || Game1.currentLocation?.Name != "Mountain")
+        if (Game1.paused || Game1.activeClickableMenu is not null )
+        {
+            return;
+        }
+
+        if (!Game1.hasLoadedGame || !Context.IsWorldReady || Game1.currentLocation?.Name != I("Mountain")
+            || (Game1.eventUp && true != Game1.CurrentEvent?.id?.StartsWith(I("WarpNetworkReimagined.")) && "-1" != Game1.CurrentEvent?.id))
         {
             this.norvinText = null;
+            this.currentAnimationFrame = BoothAnimationFrame.Empty;
             return;
         }
 
         var mountain = Game1.currentLocation;
 
-        // 1) Proximity check (once per second)
+        // proximityCounter is meant so that we only do this on every second, rather than every tick.
+        //  So this means "if there's not an event up (which would be one of ours) and it's the first
+        //  tick of the second, and we don't have any active animations to finish, then think about
+        //  warping Norvin in/out.
         if (!Game1.eventUp && ++this.proximityCounter >= 60  && this.boothAnimations.Count == 0)
         {
             this.proximityCounter = 0;
@@ -411,7 +420,7 @@ public class WarpShop  : ModLet
             }
         }
 
-        if ((this.currentAnimationFrame == BoothAnimationFrame.Present || this.currentAnimationFrame == BoothAnimationFrame.EyesLeft)
+        if (this.currentAnimationFrame is BoothAnimationFrame.Present or BoothAnimationFrame.EyesLeft
             && Game1.random.Next(60 * 5) == 0 && this.boothAnimations.Count == 0)
         {
             // Blink about every 5 seconds
