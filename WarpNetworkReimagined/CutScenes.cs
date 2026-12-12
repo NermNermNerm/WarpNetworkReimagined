@@ -4,10 +4,22 @@ namespace WarpNetworkReimagined;
 
 public class CutScenes : ModLet
 {
-    private const string IntroCutScene = "WarpNetworkReimagined.NorvinIntro";
-    private const string GeorgeVisit1 = "WarpNetworkReimagined.GeorgeVisit1";
+    private static class SceneIds {
+        public const string Intro = "WarpNetworkReimagined.NorvinIntro";
+        public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayer";
+        public const string GeorgeVisitLeah = "WarpNetworkReimagined.GeorgeVisitLeah";
+        public const string GeorgeVisitSam = "WarpNetworkReimagined.GeorgeVisitSam";
+    }
 
-    public bool HasPlayerSeenIntroEvent => Game1.player.eventsSeen.Contains(CutScenes.IntroCutScene);
+    private class ConvoTopicIds
+    {
+        public const string Intro = "WarpNetworkReimagined.NorvinIntro";
+        public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayerConvoTopic";
+        public const string GeorgeVisitLeah = "WarpNetworkReimagined.GeorgeVisitLeahConvoTopic";
+        public const string GeorgeVisitSam = "WarpNetworkReimagined.GeorgeVisitSamConvoTopic";
+    }
+
+    public bool HasPlayerSeenIntroEvent => Game1.player.eventsSeen.Contains(CutScenes.SceneIds.Intro);
 
     public override void Entry(ModEntry mod)
     {
@@ -22,8 +34,8 @@ public class CutScenes : ModLet
         if (Game1.currentLocation?.Name == "Mountain" && !Game1.eventUp && Game1.player.Tile.X >= 77 && Game1.player.Tile.X <= 89 && Game1.player.Tile.Y >= 17 && Game1.player.Tile.Y <= 18
             && !this.HasPlayerSeenIntroEvent)
         {
-            string eventText = Game1.content.Load<Dictionary<string, string>>("Data\\Events\\Mountain")[CutScenes.IntroCutScene];
-            Game1.currentLocation.startEvent(new Event(eventText, IF($@"Data\Events\Mountain\{CutScenes.IntroCutScene}"), CutScenes.IntroCutScene));
+            string eventText = Game1.content.Load<Dictionary<string, string>>("Data\\Events\\Mountain")[CutScenes.SceneIds.Intro];
+            Game1.currentLocation.startEvent(new Event(eventText, IF($@"Data\Events\Mountain\{CutScenes.SceneIds.Intro}"), CutScenes.SceneIds.Intro));
         }
     }
 
@@ -35,10 +47,11 @@ public class CutScenes : ModLet
             {
                 var data = editor.AsDictionary<string, string>().Data;
 
-                data[CutScenes.IntroCutScene] = SdvEvent(@$"distantBanjo
+                data[CutScenes.SceneIds.Intro] = SdvEvent(@$"distantBanjo
 82 22
 farmer 79 14 1
 
+addConversationTopic {CutScenes.ConvoTopicIds.Intro} 28
 skippable
 
 move farmer 0 6 2
@@ -142,20 +155,20 @@ end fade
         {
             e.Edit(editor =>
             {
-                var data = editor.AsDictionary<string, string>().Data;
-                //   "{CutScenes.GeorgeVisit1}/w sunny/t 900 1400/Season spring summer fall/e {CutScenes.IntroCutScene}/f Evelyn 500 George 500"
-                data[IF($"{CutScenes.GeorgeVisit1}/w sunny/t 900 1400/e {CutScenes.IntroCutScene}/f Evelyn 500 George 500/z winter")] =
+                var data_events_town = editor.AsDictionary<string, string>().Data;
+                data_events_town[IF($"{CutScenes.SceneIds.GeorgeVisitPlayer}/w sunny/t 900 1400/e {CutScenes.SceneIds.Intro}/f Evelyn 500 George 500/z winter")] =
                     SdvEvent($@"spring_day_ambient
 45 62
 farmer 40 60 1 George 51 60 2 Evelyn 50 60 1 Lewis 42 57 0 Gus 42 72 3 Jodi 40 72 1 Linus -1000 0 0 Robin -1000 0 0 Alex -1000 0 0 Sebastian -1000 0 1
 
+addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitPlayer} 28
 skippable
 move farmer 7 0 1 true
-pause 500a
+pause 500
 speak George ""I'm missing one of my favorite shows you know.$3""
 speak Evelyn ""It's a rerun dear.  Besides, the sun will do you good.""
 speak George ""I'm in the shade.""
-speak Evelyn ""Well the Doctor says you shouldn't get too much sun.#The fresh air will be good for you.""
+speak Evelyn ""Well the Doctor says you shouldn't get too much sun. The fresh air will be good for you.""
 speak George ""Bah. Air is air. Maybe if I could actually go somewhere I'd get some benefit, but just parking here just sours my mood.""
 pause 1000
 move Evelyn -1 0 3
@@ -343,7 +356,196 @@ textAboveHead Alex ""Nice try.""
 pause 1000
 end fade
 ");
+                data_events_town[IF($"{CutScenes.SceneIds.GeorgeVisitLeah}/w sunny/t 900 1400/e {CutScenes.SceneIds.GeorgeVisitPlayer}/!ActiveDialogueEvent {CutScenes.ConvoTopicIds.GeorgeVisitPlayer}/f Evelyn 500 George 500/z winter")] =
+                    SdvEvent($@"spring_day_ambient
+45 62
+farmer 30 64 1 George 51 60 2 Evelyn 50 60 1 Lewis 42 57 0 Gus 42 72 3 Jodi 40 72 1 Linus -1000 0 0 Maru -1000 0 0 Alex -1000 0 0 Sebastian -1000 0 1 Leah 40 60 1
 
+addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitLeah}
+skippable
+move farmer 7 0 1 true
+move Leah 7 0 1 true
+pause 500
+speak George ""I'm missing one of my favorite shows, you know.$3""
+speak Evelyn ""You must have seen that episode a hundred times already, dear.""
+speak George ""Maybe I wanted to see it a hundred and one times.""
+speak Evelyn ""Well, the fresh air will do you good.""
+speak George ""Bah. If I could actually go somewhere it'd be different; sitting here just makes me grumpy.""
+pause 1000
+move Evelyn -1 0 3
+speak Evelyn ""Leah! So nice to see you!$1""
+speak Leah ""Hi Evelyn!  George, I couldn't help but overhear - would you like me to walk with you?""
+
+pause 500
+animate George false true 400 0 20
+pause 500
+emote George 32 /-- smile
+stopAnimation George
+pause 1000
+
+speak George ""Well, it'd be nice to go up by the community center...$1""
+speak Leah ""It's a bit of a workout! But I had a bowl of kale and carrot kimchi before I left so I should be up for it!""
+
+fade
+viewport -1000 -1000
+warp George 53 25 true
+faceDirection George 0
+warp Leah 52 25 true
+faceDirection Leah 0
+warp farmer 48 33
+faceDirection farmer 1
+viewport 53 25 true
+pause 2000
+
+faceDirection George 3
+faceDirection Leah 1
+speak Leah ""Sometimes I come here to pick wild berries.""
+speak George ""I used pick berries up here too. But did you know that the really good stuff is up beyond Robin's house.""
+speak Leah ""You think so? I rarely go up there! Robin tells me there's wild leek and hazelnuts to be found up there.""
+speak George ""Not just that!  Sometimes you can get cave carrots!  Imagine that in your Kale Kimchi.$1""
+speak Leah ""REALLY?! I'd love to try that! Do you think we can make it?$1""
+speak George ""The kale says you can!$1""
+move Leah 5 0 1 George 5 0 1
+fade
+
+viewport -1000 -1000
+changeLocation Mountain
+viewport -1000 -1000
+
+warp Linus 28 9
+faceDirection Linus 1
+
+warp George 41 25
+faceDirection George 0
+warp Leah 41 26
+faceDirection farmer 0
+warp Maru 34 29
+faceDirection Maru 1
+warp farmer 20 30
+
+viewport George clamp true fade true
+fade false
+textAboveHead Leah ""Think we'll find any?""
+move Leah 0 -5 0 George 0 -5 0 Maru 5 0 1 farmer 5 0 1
+textAboveHead George ""Only if we look!""
+move Leah 0 -10 0 George 0 -10 0 true
+faceDirection Maru 0
+pause 500
+
+emote Maru 8 /-- qmark
+move Maru -10 0 3 farmer 10 0 1 true
+fade
+viewport -1000 -1000
+waitForAllStationary
+
+warp George 64 11
+faceDirection George 1
+warp Leah 63 11
+faceDirection Leah 1
+
+viewport 70 19 clamp true
+fade false
+pause 700
+speak George ""Let's try closer to the river.""
+move Leah 5 0 1 George 5 0 1
+speak George ""Wait! I think there's some behind that tree!""
+faceDirection George 0
+emote Leah 16 /-- exclamation
+speed Leah 2
+move Leah 0 -1 0
+
+speed George 6
+advancedmove George false 11 0  0 13  1 0  0 1  5 0  4 1
+pause 200
+faceDirection Leah 1
+emote Leah 16 true
+pause 200
+jump Leah
+pause 200
+viewport move 4 1 3200
+speed Leah 6
+move Leah 0 1 1
+speed Leah 6
+move Leah 7 0 2
+WarpNet2_NorvinWarpIn
+speed Leah 6
+move Leah 5 0 2
+WarpNet2_NorvinSay ""Hold it! Pay the Toll!""
+speed Leah 6
+move Leah 0 12 1
+pause 250
+animate Leah true false 2000 24
+pause 500
+jump Leah
+pause 500
+stopanimation Leah
+animate Leah false false 2000 25
+emote Leah 16 /-- exclamation
+shake Leah 5000
+
+speak George ""Ha! I'm back!$1""
+speak Norvin ""Sigh. Pay the toll.""
+faceDirection George 3
+speak George ""Don't worry about this fool.  He's harmless.  Useless too.""
+animate Leah false false 2000 25
+speak Leah ""Bbbbuttt!  That's a TROLL!  They EAT people!$6""
+stopanimation Leah
+speak Norvin ""I wouldn't eat you, my lovely.  But him...""
+faceDirection George 0
+speak Norvin ""Lightly breaded, pan-friend, on toast with a sprinkling of parmesan...""
+speak George ""You'd have to catch me first, and you can't even catch a cold.""
+fade
+
+
+viewport -1000 -1000
+warp Alex 81 20
+faceDirection Alex 2
+warp Maru 78 15
+faceDirection Maru 2
+warp farmer 77 15
+faceDirection farmer 2
+warp Sebastian 69 20
+animate Sebastian false true 110 16 17 18 19 20 21 21 21 21 21 21 21 21 22 23 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16
+viewport Alex clamp true
+fade false
+faceDirection Leah 0
+emote Leah 16 /-- exclamation
+move Alex 0 6 1 true
+faceDirection Leah 0
+jump Leah 1
+pause 400
+faceDirection Leah 1
+waitForAllStationary
+
+faceDirection George 3
+speak George ""Alex! It's about time you got here.""
+faceDirection Leah 2
+speak George ""I'm done telling this loser where he can put his 'tolls'.""
+speed George 2
+move George -5 0 0 true
+faceDirection Leah 1
+WarpNet2_NorvinSay ""Hold it, pay the toll!""
+emote Leah 8 /-- qmark
+waitForAllStationary
+faceDirection George 0
+faceDirection Alex 0
+faceDirection Leah 2
+textAboveHead George ""Save it, Lunkhead.""
+speed Alex 2
+speed George 2
+faceDirection Leah 2
+move George 0 -3 0 Alex 0 -3 3
+faceDirection Alex 3
+textAboveHead Alex ""Cmon, I'll walk you home.""
+pause 500
+speed Alex 2
+speed George 2
+move George 0 -3 0 Alex 0 -3 3 true
+WarpNet2_NorvinSay ""...whatever...""
+WarpNet2_NorvinWarpOut
+pause 500
+end fade
+");
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Characters"))
