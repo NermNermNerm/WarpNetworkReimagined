@@ -548,6 +548,131 @@ end fade
 ");
             });
         }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Events/JoshHouse"))
+        {
+            e.Edit(editor =>
+            {
+                var data_events_joshHouse = editor.AsDictionary<string, string>().Data;
+                data_events_joshHouse[
+                        IF(
+                            $"{CutScenes.SceneIds.GeorgeVisitSam}/w sunny/t 900 1400/e {CutScenes.SceneIds.GeorgeVisitLeah}/!ActiveDialogueEvent {CutScenes.ConvoTopicIds.GeorgeVisitLeah}/z winter/Year 2")] =
+                    SdvEvent($@"spring_day_ambient
+45 62
+farmer 5 17 3 George 16 22 0 Evelyn 3 17 1 Sam 14 22 1 Maru -1000 0 0 Alex -1000 0 0 Sebastian -1000 0 1
+
+addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitSam}
+skippable
+pause 2000
+move farmer 0 2 1
+speak Sam ""Hi Mr. Mullner. Mayor Lewis says I can work off my community service hours by helping you get out of the house more.""
+move farmer 4 0 2
+speak George ""Bah. Nonsense.""
+move farmer 0 2 2 true
+emote George 32 /-- smile
+faceDirection George 3
+speak George ""Well... it might be nice to go up by the community center.""
+waitForAllStationary
+faceDirection farmer 1
+speak Sam ""...at which point you'll try to trick me into taking you up to the mountain.$5""
+emote George 12 true /-- grumble
+pause 1000
+speak Sam ""Don't worry, I get it, and I'm all in. But if anybody asks...""
+speak George ""...there were tales of pirate treasure.$1""
+speak Sam ""Yarr...$1""
+move farmer 0 2 2 true
+pause 250
+fade
+waitForAllStationary
+
+viewport -1000 -1000
+changeLocation Mountain
+viewport -1000 -1000
+warp George 86 25
+faceDirection George 0
+warp Evelyn 81 25
+faceDirection Evelyn 1
+warp Alex 82 26
+faceDirection Alex 1
+warp Sam 76 15
+faceDirection Sam 3
+warp Sebastian 75 15
+faceDirection Sebastian 1
+warp farmer 78 21
+faceDirection farmer 0
+WarpNet2_NorvinFaceDirection 2 /-- Puts Norvin in his booth, facing George
+
+viewport 76 15
+
+pause 500
+speak Sebastian ""Mayor Lewis isn't gonna be pleased.$1""
+speak Sam ""George is on-side.""
+speak Sebastian ""Mmm..  Check and mate.""
+pause 1000
+speak Sebastian ""Still, there'll be repercussions.""
+speak Sam ""Worth it.""
+pause 500
+viewport move 7 5 1500
+pause 500
+
+faceDirection farmer 1
+pause 1000
+speak Evelyn ""George! You apologize to that nice troll!""
+emote George 12 true /-- grumble
+pause 500
+speak Norvin ""I don't want an apology, just the toll.""
+textAboveHead Evelyn ""Alright.""
+move Evelyn 4 0 0
+speak Evelyn ""Mr. Troll, how much is the toll to cross the bridge?""
+speak Norvin ""100g.""
+emote Evelyn 16 /-- Exclam
+speak Evelyn ""100! Surely that's for all of us.""
+speak Norvin ""Per person.""
+speak Evelyn ""What about the senior discount?""
+speak Norvin ""85g each over 60.""
+speak Evelyn ""That's highway robbery!""
+speak Norvin ""Sorry, that's the set rate.""
+emote Evelyn 12 true /-- grumble
+pause 2000
+speak Evelyn ""!! Does your mother know what you do here?!""
+pause 1000
+faceDirection Evelyn 1
+faceDirection George 3
+speak Evelyn ""George, let's go home.""
+pause 500
+speed Evelyn 1
+speed George 1
+textAboveHead Evelyn ""100g! The nerve!""
+move Evelyn -4 0 0 George -4 0 0
+speed Evelyn 1
+speed George 1
+speed Alex 1
+WarpNet2_NorvinFaceDirection 3
+move Evelyn  0 -1 0 George 0 -1 0 Alex 0 -1 0
+speak Norvin ""...at least I won't miss the end of Magnum P.I.""
+faceDirection George 1
+speak George ""Magnum PI? What channel?""
+speak Norvin ""IRC - Infinite Rerun Channel.""
+speak George ""Bah. Magnum PI is a dumb show.""
+speak Norvin ""Suit yourself.""
+pause 500
+WarpNet2_NorvinWarpOut
+pause 500
+faceDirection George 0
+pause 1500
+speed Evelyn 1
+speed George 1
+speed Alex 1
+move Evelyn  0 -5 0 George 0 -5 0 Alex 0 -5 0 true
+pause 1000
+textAboveHead George ""Alex, can we hurry it up a little?""
+pause 500
+globalFade 0.0055 /-- 3 second fadeout
+viewport -1000 -1000
+end
+
+");
+            });
+        }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Characters"))
         {
             e.Edit(editor =>

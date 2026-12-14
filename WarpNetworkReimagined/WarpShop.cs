@@ -701,17 +701,15 @@ public class WarpShop  : ModLet
             return;
         }
 
-        int direction;
-        if (!int.TryParse(args[1], out direction) || direction < 1 || direction > 3)
+        if (!int.TryParse(args[1], out int direction) || direction < 0 || direction > 3)
         {
-            // Norvin doesn't have a way to face up, which is direction==0.
-            this.LogError($"Invalid direction given to nFaceDirection, '{args[1]}'.  Should be between 1 and 3");
+            this.LogError($"Invalid direction given to nFaceDirection, '{args[1]}'.  Should be between 0 and 3");
         }
 
         this.boothAnimations.Clear();
         this.SetBoothFrame(direction switch
         {
-            0 => BoothAnimationFrame.Present, // Up -- actually we don't support this.
+            0 => BoothAnimationFrame.Empty,
             1 => BoothAnimationFrame.FaceRight,
             2 => BoothAnimationFrame.Present,
             _ => BoothAnimationFrame.EyesLeft,
