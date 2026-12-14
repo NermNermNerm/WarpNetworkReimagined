@@ -9,6 +9,7 @@ public class CutScenes : ModLet
         public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayer";
         public const string GeorgeVisitLeah = "WarpNetworkReimagined.GeorgeVisitLeah";
         public const string GeorgeVisitSam = "WarpNetworkReimagined.GeorgeVisitSam";
+        public const string LewisClaimsCredit = "WarpNetworkReimagined.LewisClaimsCredit";
     }
 
     private class ConvoTopicIds
@@ -17,6 +18,11 @@ public class CutScenes : ModLet
         public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayerConvoTopic";
         public const string GeorgeVisitLeah = "WarpNetworkReimagined.GeorgeVisitLeahConvoTopic";
         public const string GeorgeVisitSam = "WarpNetworkReimagined.GeorgeVisitSamConvoTopic";
+    }
+
+    public class QuestIds
+    {
+        public const string CaveCarrotForLeah = "WarpNetworkReimagined.CaveCarrotForLeah";
     }
 
     public bool HasPlayerSeenIntroEvent => Game1.player.eventsSeen.Contains(CutScenes.SceneIds.Intro);
@@ -150,7 +156,6 @@ end fade
 ");
             });
         }
-
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Events/Town"))
         {
             e.Edit(editor =>
@@ -671,6 +676,64 @@ viewport -1000 -1000
 end
 
 ");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Events/Saloon"))
+        {
+            e.Edit(editor =>
+            {
+                var data_events_town = editor.AsDictionary<string, string>().Data;
+                data_events_town[
+                        IF(
+                            $"{CutScenes.SceneIds.LewisClaimsCredit}/t 1600 2400/e {CutScenes.SceneIds.GeorgeVisitSam}")] =
+                    SdvEvent($@"Saloon1
+17 20
+farmer 16 20 0 Lewis 17 20 0 Gus 17 18 2 Kent 14 21 3 Emily 10 18 2 Harvey 10 20 0 Shane 21 17 2 Clint 16 23 1 Willy 18 22 2 Pam 7 18 1
+
+skippable
+move Kent 4 0 2
+move Kent 0 -1 3
+pause 1000
+facedirection Lewis 1 true
+facedirection farmer 1
+speak Kent ""Lewis, I just wanted to apologize for my Son's behavior.  Taking George up to bait that troll was not in the spirit of community service.$2""
+speak Lewis ""There's no need, Kent, he did exactly what I intended for him to do.""
+speak Kent ""...but...""
+speak Lewis ""That troll is harmless, there was never any danger and George got out of the house for the whole afternoon and got plenty of exercise.""
+speak Kent ""but Sam thinks he...""
+speak Lewis ""Wheels.  Wheels within wheels.""
+speak Gus ""Heh, there he goes again.  Pretending like he's got a plan.$1""
+faceDirection Lewis 0
+speak Lewis ""Once might be a coincidence...$3""
+speak Gus ""WAIT!  Leah?!  You maneuvered her into...$2""
+speak Lewis ""*I* didn't maneuver.  George maneuvered.  I just nudged.""
+speak Gus ""The poor woman was scared out of her wits!""
+pause 1000
+speak Lewis ""Oh she was never in any danger.""
+speak Lewis ""Some people pay good money for that kind of excitement.$1""
+pause 1000
+speak Lewis ""I wonder if she ever got any Cave Carrot Kimchi...""
+addQuest {QuestIds.CaveCarrotForLeah}
+end");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Quests"))
+        {
+            e.Edit(asset =>
+            {
+                var data = asset.AsDictionary<string, string>().Data;
+
+                data[QuestIds.CaveCarrotForLeah] = SdvQuest(
+                    "ItemDelivery" + "/" +
+                    "Cave Carrot Kimchi." + "/" +
+                    "Bring Leah a Cave Carrot for that long-anticipated Cave Carrot Kimchi." + "/" +
+                    "Bring Leah a Cave Carrot/" + // objective instructions (not needed)
+                    "Leah (O)78" + "/" + // Cave Carrot
+                    "-1" + "/" + // no follow-on-quest
+                    "0" + "/" +   // no cash
+                    "-1/" +   // no reward description
+                    "true" + "/" + // cancellable
+                    "Ha ha! Thanks!$h#$b#I'm over my scare, and I really do want to try cave carrot kimchi.#$b#Oh yes, I know Lewis pointed me at George's bear trap.#$b#I have to admit that my world did get a little bigger that day.#$b#I'm still working on an appropriate 'thank-you gift' for the both of them!$h");
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Characters"))
