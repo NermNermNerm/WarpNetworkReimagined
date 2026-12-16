@@ -4,6 +4,8 @@ namespace WarpNetworkReimagined;
 
 public class CutScenes : ModLet
 {
+    private const int DaysBetweenGeorgeEvents = 28;
+
     private static class SceneIds {
         public const string Intro = "WarpNetworkReimagined.NorvinIntro";
         public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayer";
@@ -12,17 +14,37 @@ public class CutScenes : ModLet
         public const string LewisClaimsCredit = "WarpNetworkReimagined.LewisClaimsCredit";
     }
 
-    private class ConvoTopicIds
+    private static class ConvoTopicIds
     {
         public const string Intro = "WarpNetworkReimagined.NorvinIntro";
-        public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayerConvoTopic";
-        public const string GeorgeVisitLeah = "WarpNetworkReimagined.GeorgeVisitLeahConvoTopic";
-        public const string GeorgeVisitSam = "WarpNetworkReimagined.GeorgeVisitSamConvoTopic";
+        public const string GeorgeVisitPlayer = "WarpNetworkReimagined.GeorgeVisitPlayer";
+        public const string GeorgeVisitLeah = "WarpNetworkReimagined.GeorgeVisitLeah";
+        public const string GeorgeVisitSam = "WarpNetworkReimagined.GeorgeVisitSam";
+        public const string EvelynThreatensCookies = "WarpNetworkReimagined.EvelynThreatensCookies";
+
+        /// <summary>Used to let the game count the time between Evelyn threatening to make cookies and giving them to Robin.</summary>
+        public const string EvelynBakingCookiesTimer = "WarpNetworkReimagined.EvelynBakingCookiesTimer";
+        /// <summary>Used to let the game count the time between Robin saying she got the cookies and the cookie tin being returned.</summary>
+        public const string NorvinEatingCookiesTimer = "WarpNetworkReimagined.NorvinEatingCookiesTimer";
+
+        public const string RobinGetsCookies = "WarpNetworkReimagined.RobinGetsCookies";
+        public const string CookieTinReturned = "WarpNetworkReimagined.CookieTinReturned";
     }
 
-    public class QuestIds
+    private static class MailIds
+    {
+        public const string NorvinReturnsTin = "WarpNetworkReimagined.CookieTinReturned";
+    }
+
+    private static class QuestIds
     {
         public const string CaveCarrotForLeah = "WarpNetworkReimagined.CaveCarrotForLeah";
+    }
+
+    private static class MailReceivedFlags
+    {
+        public const string CookingTimer = "WarpNetworkReimagined.CookingTimer";
+        public const string EatingTimer = "WarpNetworkReimagined.EatingTimer";
     }
 
     public bool HasPlayerSeenIntroEvent => Game1.player.eventsSeen.Contains(CutScenes.SceneIds.Intro);
@@ -33,6 +55,52 @@ public class CutScenes : ModLet
 
         mod.Helper.Events.Content.AssetRequested += this.OnAssetRequested;
         mod.Helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
+        mod.Helper.Events.GameLoop.DayEnding += this.OnDayEnding;
+    }
+
+    private static bool NpcHasSpewedConversationTopic(string npcName, string convoTopic)
+    {
+        return Game1.player.mailReceived.Contains(IF($"{npcName}_{convoTopic}"));
+    }
+
+    private void OnDayEnding(object? sender, DayEndingEventArgs e)
+    {
+        if (Game1.player.activeDialogueEvents.TryGetValue(ConvoTopicIds.GeorgeVisitPlayer, out int daysLeft) &&
+            daysLeft == DaysBetweenGeorgeEvents - 3)
+        {
+            Game1.player.activeDialogueEvents[ConvoTopicIds.EvelynThreatensCookies] = 56;
+        }
+
+        if (Game1.player.activeDialogueEvents.ContainsKey(ConvoTopicIds.EvelynThreatensCookies)
+            && NpcHasSpewedConversationTopic("Evelyn", ConvoTopicIds.EvelynThreatensCookies)
+            && !Game1.player.mailReceived.Contains(MailReceivedFlags.CookingTimer))
+        {
+            // We want to wait a few days between the player seeing Evelyn threatening to make cookies and Robin getting them.
+            Game1.player.activeDialogueEvents[ConvoTopicIds.EvelynBakingCookiesTimer] = 4;
+            Game1.player.mailReceived.Add(MailReceivedFlags.CookingTimer);
+        }
+
+        if (Game1.player.activeDialogueEvents.TryGetValue(ConvoTopicIds.EvelynBakingCookiesTimer, out daysLeft) &&
+            daysLeft == 1)
+        {
+            Game1.player.activeDialogueEvents[ConvoTopicIds.RobinGetsCookies] = 28;
+        }
+
+        if (Game1.player.activeDialogueEvents.ContainsKey(ConvoTopicIds.RobinGetsCookies)
+            && NpcHasSpewedConversationTopic("Robin", ConvoTopicIds.RobinGetsCookies)
+            && !Game1.player.mailReceived.Contains(MailReceivedFlags.EatingTimer))
+        {
+            // We want to wait a few days between the player seeing Evelyn threatening to make cookies and Robin getting them.
+            Game1.player.activeDialogueEvents[ConvoTopicIds.NorvinEatingCookiesTimer] = 7;
+            Game1.player.mailReceived.Add(MailReceivedFlags.EatingTimer);
+        }
+
+        if (Game1.player.activeDialogueEvents.TryGetValue(ConvoTopicIds.NorvinEatingCookiesTimer, out daysLeft) &&
+            daysLeft == 1)
+        {
+            Game1.player.mailForTomorrow.Add(MailIds.NorvinReturnsTin);
+            Game1.player.activeDialogueEvents[ConvoTopicIds.CookieTinReturned] = 28;
+        }
     }
 
     private void OnUpdateTicked(object? sender, EventArgs e)
@@ -57,7 +125,7 @@ public class CutScenes : ModLet
 82 22
 farmer 79 14 1
 
-addConversationTopic {CutScenes.ConvoTopicIds.Intro} 28
+addConversationTopic {CutScenes.ConvoTopicIds.Intro} {CutScenes.DaysBetweenGeorgeEvents}
 skippable
 
 move farmer 0 6 2
@@ -81,7 +149,7 @@ pause 250
 {WarpShop.EventCommands.NorvinFaceDirection} 2
 
 pause 2500
-{WarpShop.EventCommands.NorvinSay} ""Well...  You still gotta pay the toll.""
+{WarpShop.EventCommands.NorvinSay} ""Well... You still gotta pay the toll.""
 pause 3000
 
 pause 1000
@@ -89,7 +157,7 @@ emote farmer 36
 pause 500
 move farmer -4 0 3
 
-{WarpShop.EventCommands.NorvinSay} ""Okay be that way.  Can't cross the bridge until you pay up!""
+{WarpShop.EventCommands.NorvinSay} ""Okay be that way. Can't cross the bridge until you pay up!""
 move farmer 0 -4 0
 {WarpShop.EventCommands.NorvinWarpOut}
 pause 500
@@ -166,12 +234,12 @@ end fade
 45 62
 farmer 40 60 1 George 51 60 2 Evelyn 50 60 1 Lewis 42 57 0 Gus 42 72 3 Jodi 40 72 1 Linus -1000 0 0 Robin -1000 0 0 Alex -1000 0 0 Sebastian -1000 0 1
 
-addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitPlayer} 28
+addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitPlayer} {CutScenes.DaysBetweenGeorgeEvents}
 skippable
 move farmer 7 0 1 true
 pause 500
 speak George ""I'm missing one of my favorite shows you know.$3""
-speak Evelyn ""It's a rerun dear.  Besides, the sun will do you good.""
+speak Evelyn ""It's a rerun dear. Besides, the sun will do you good.""
 speak George ""I'm in the shade.""
 speak Evelyn ""Well the Doctor says you shouldn't get too much sun. The fresh air will be good for you.""
 speak George ""Bah. Air is air. Maybe if I could actually go somewhere I'd get some benefit, but just parking here just sours my mood.""
@@ -235,7 +303,7 @@ viewport George clamp true fade true
 fade false
 
 pause 700
-speak George ""Sure is a nice house Robin built.  She works hard.  I respect that.  You should too.""
+speak George ""Sure is a nice house Robin built. She works hard. I respect that. You should too.""
 pause 1000
 speak George ""Can we carry on to the north side of the lake? The air is so refreshing up here.$1""
 pause 1000
@@ -334,7 +402,7 @@ pause 500
 -- dots
 emote farmer 40
 pause 750
-speak Alex ""Yeah.  He got me last year.$2""
+speak Alex ""Yeah. He got me last year.$2""
 speak Alex ""He told me it'd be a good quad workout.""
 pause 2500
 textAboveHead Alex ""GRAMPS!""
@@ -366,7 +434,7 @@ end fade
 45 62
 farmer 30 64 1 George 51 60 2 Evelyn 50 60 1 Lewis 42 57 0 Gus 42 72 3 Jodi 40 72 1 Linus -1000 0 0 Maru -1000 0 0 Alex -1000 0 0 Sebastian -1000 0 1 Leah 40 60 1
 
-addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitLeah}
+addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitLeah} 28
 skippable
 move farmer 7 0 1 true
 move Leah 7 0 1 true
@@ -491,11 +559,11 @@ shake Leah 5000
 speak George ""Ha! I'm back!$1""
 speak Norvin ""Sigh. Pay the toll.""
 faceDirection George 3
-speak George ""Don't worry about this fool.  He's harmless.  Useless too.""
+speak George ""Don't worry about this fool. He's harmless. Useless too.""
 animate Leah false false 2000 25
-speak Leah ""Bbbbuttt!  That's a TROLL!  They EAT people!$6""
+speak Leah ""Bbbbuttt!  That's a TROLL! They EAT people!$6""
 stopanimation Leah
-speak Norvin ""I wouldn't eat you, my lovely.  But him...""
+speak Norvin ""I wouldn't eat you, my lovely. But him...""
 faceDirection George 0
 speak Norvin ""Lightly breaded, pan-friend, on toast with a sprinkling of parmesan...""
 speak George ""You'd have to catch me first, and you can't even catch a cold.""
@@ -565,7 +633,7 @@ end fade
 45 62
 farmer 5 17 3 George 16 22 0 Evelyn 3 17 1 Sam 14 22 1 Maru -1000 0 0 Alex -1000 0 0 Sebastian -1000 0 1
 
-addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitSam}
+addConversationTopic {CutScenes.ConvoTopicIds.GeorgeVisitSam} 28
 skippable
 pause 2000
 move farmer 0 2 1
@@ -611,7 +679,7 @@ viewport 76 15
 pause 500
 speak Sebastian ""Mayor Lewis isn't gonna be pleased.$1""
 speak Sam ""George is on-side.""
-speak Sebastian ""Mmm..  Check and mate.""
+speak Sebastian ""Mmm.. Check and mate.""
 pause 1000
 speak Sebastian ""Still, there'll be repercussions.""
 speak Sam ""Worth it.""
@@ -674,7 +742,6 @@ pause 500
 globalFade 0.0055 /-- 3 second fadeout
 viewport -1000 -1000
 end
-
 ");
             });
         }
@@ -696,17 +763,19 @@ move Kent 0 -1 3
 pause 1000
 facedirection Lewis 1 true
 facedirection farmer 1
-speak Kent ""Lewis, I just wanted to apologize for my Son's behavior.  Taking George up to bait that troll was not in the spirit of community service.$2""
+speak Kent ""Lewis, I just wanted to apologize for my Son's behavior. Taking George up to bait that troll was not in the spirit of community service.$2""
 speak Lewis ""There's no need, Kent, he did exactly what I intended for him to do.""
+speak Kent ""...but that story about George tricking him. Clearly he...""
+speak Lewis ""Doesn't matter. He did exactly what I intended him to do.""
 speak Kent ""...but...""
 speak Lewis ""That troll is harmless, there was never any danger and George got out of the house for the whole afternoon and got plenty of exercise.""
-speak Kent ""but Sam thinks he...""
-speak Lewis ""Wheels.  Wheels within wheels.""
-speak Gus ""Heh, there he goes again.  Pretending like he's got a plan.$1""
+speak Kent ""...but Sam thinks he...""
+speak Lewis ""Wheels. Wheels within wheels.""
+speak Gus ""Hah, there he goes again. Pretending like he's got a plan.$1""
 faceDirection Lewis 0
 speak Lewis ""Once might be a coincidence...$3""
-speak Gus ""WAIT!  Leah?!  You maneuvered her into...$2""
-speak Lewis ""*I* didn't maneuver.  George maneuvered.  I just nudged.""
+speak Gus ""WAIT! Leah?! You maneuvered her into...$2""
+speak Lewis ""*I* didn't maneuver. George maneuvered. I just nudged.""
 speak Gus ""The poor woman was scared out of her wits!""
 pause 1000
 speak Lewis ""Oh she was never in any danger.""
@@ -760,9 +829,82 @@ end");
                 };
             });
         }
-        else if (e.NameWithoutLocale.IsEquivalentTo($"Portraits/Norvin"))
+        else if (e.NameWithoutLocale.IsEquivalentTo("Portraits/Norvin"))
         {
             e.LoadFromModFile<Texture2D>("assets/norvin-portrait.png", AssetLoadPriority.Medium);
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Evelyn"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.EvelynThreatensCookies] = L("Why does George say such awful things to that troll? It breaks my heart...$s#$b#Oh I know! A warm cookie softens the hardest heart. I'll bake him a nice big batch!$h");
+                data[ConvoTopicIds.CookieTinReturned] = L("I knew that troll was the good sort. He wrote such a lovely thank-you note!$h");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Robin"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.RobinGetsCookies] = L("@ - you're not gonna believe this. There I was chatting with the girls at the shop when Evelyn comes up to me with a tin full of cookies.#$b#I wondered what I'd done to deserve the honor when she up and says that she wants me to deliver them to the troll by the bridge!$5#$b#What could I do??  I had to agree to deliver them.#$b#$q -1 null#What should I do?!!#$r -1 0 WarpNetworkReimagined_c1#Bury them in the back yard and tell Evelyn you delivered them.#$r -1 0 WarpNetworkReimagined_c1#Let me carry them out there.#$r -1 0 WarpNetworkReimagined_c1#Just bring 'em out there. The troll's not so bad.");
+                data["WarpNetworkReimagined_c1"] = L("Sigh. It's tempting, but I told Evelyn I would, so I'll just have to suck it up and do it. George clearly isn't afraid, why should I be?#$b#Still. I'm gonna bring my axe.$3");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Sebastian"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.GeorgeVisitPlayer] = L("George going at it with that troll... I think there's a life lesson in there for me somewhere.");
+                data[ConvoTopicIds.GeorgeVisitLeah] = L("Weird hobby, arguing with trolls. I guess weird hobbies are what you do in small towns.");
+                data[ConvoTopicIds.GeorgeVisitSam] = L("I've seen Maru out talking to that troll more than a few times.#$b#...#$b#I'm just sayin'...$5");
+                data[ConvoTopicIds.CookieTinReturned] = L("So the troll likes Granny Evelyn's cookies.#$b#I guess he's got the dentition for it.$1");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Alex"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.CookieTinReturned] = L("That troll ate a whole batch of Gran's cookies.#$b#He's tougher than he looks.");
+                data[ConvoTopicIds.GeorgeVisitPlayer] = L("You gotta admit it. Pushing Gramps up that hill *is* a good quad workout.");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Demetrius"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.GeorgeVisitPlayer] = L("I've started wondering whether bridge trolls are territorial or social.");
+                data[ConvoTopicIds.GeorgeVisitLeah] = L("I'd like to study the troll more closely, but my grant terms forbid it.#$b#I think it's the insurance company talking.");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Maru"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.GeorgeVisitLeah] = L("Norvin—that's the troll that's out by the old bridge—he's such a tender soul.$2#$b#"
+                                                          +"He really wants to be on the landscaping committee of his condo's HOA board, "
+                                                          +"but they keep re-electing him to the fines-collection position; they say he has a knack for it.");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Leah"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.GeorgeVisitLeah] = L("I was pretty shaken up by that troll. I was glad to accept Alex's offer to walk me home.#$b#You know, he can be a real gentleman when he wants to be.");
+            });
+        }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Data/Mail"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[MailIds.NorvinReturnsTin] = L(@"@,^I just had to tell you about this! You remember I had those cookies to deliver to the troll? Well I screwed myself up and went over there, axe at the ready. The troll was very gracious and thanked me profusely and well, that was the end of that!^^UNTIL THIS MORNING when there was a knock on the door and THERE THE TROLL WAS, all 9'13"" of him! He thanked me for bringing the cookies, said a kind word for Evelyn, bent down and handed me the cookie tin with a hand-written thank-you note attached!^  - Robin[#]The Troll returned the tin!");
+            });
         }
     }
 }

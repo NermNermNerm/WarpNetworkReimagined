@@ -45,7 +45,7 @@ public class ModEntry
     {
         Instance = this;
 
-        Initialize(this);
+        Initialize(this, doPseudoLocInDebug: false);
         this.Helper.Events.Content.LocaleChanged += (_, _) => this.Helper.GameContent.InvalidateCache("Data/Objects");
 
         this.Harmony = new Harmony(this.ModManifest.UniqueID);
