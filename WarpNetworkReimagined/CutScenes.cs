@@ -764,21 +764,22 @@ pause 1000
 facedirection Lewis 1 true
 facedirection farmer 1
 speak Kent ""Lewis, I just wanted to apologize for my Son's behavior. Taking George up to bait that troll was not in the spirit of community service.$2""
-speak Lewis ""There's no need, Kent, he did exactly what I intended for him to do.""
+speak Lewis ""There's no need, Kent.""
 speak Kent ""...but that story about George tricking him. Clearly he...""
-speak Lewis ""Doesn't matter. He did exactly what I intended him to do.""
+speak Lewis ""Lied or not, it doesn't matter. He did exactly what I intended him to do.""
 speak Kent ""...but...""
 speak Lewis ""That troll is harmless, there was never any danger and George got out of the house for the whole afternoon and got plenty of exercise.""
 speak Kent ""...but Sam thinks he...""
-speak Lewis ""Wheels. Wheels within wheels.""
+speak Lewis ""Wheels... Wheels within wheels.""
 speak Gus ""Hah, there he goes again. Pretending like he's got a plan.$1""
 faceDirection Lewis 0
 speak Lewis ""Once might be a coincidence...$3""
-speak Gus ""WAIT! Leah?! You maneuvered her into...$2""
+speak Gus ""WAIT!""
+speak Gus ""Leah!?! You maneuvered her into...$2""
 speak Lewis ""*I* didn't maneuver. George maneuvered. I just nudged.""
 speak Gus ""The poor woman was scared out of her wits!""
 pause 1000
-speak Lewis ""Oh she was never in any danger.""
+speak Lewis ""She was never in any real danger.""
 speak Lewis ""Some people pay good money for that kind of excitement.$1""
 pause 1000
 speak Lewis ""I wonder if she ever got any Cave Carrot Kimchi...""
@@ -802,7 +803,7 @@ end");
                     "0" + "/" +   // no cash
                     "-1/" +   // no reward description
                     "true" + "/" + // cancellable
-                    "Ha ha! Thanks!$h#$b#I'm over my scare, and I really do want to try cave carrot kimchi.#$b#Oh yes, I know Lewis pointed me at George's bear trap.#$b#I have to admit that my world did get a little bigger that day.#$b#I'm still working on an appropriate 'thank-you gift' for the both of them!$h");
+                    "Ha ha! Thanks!$h#$b#I'm over my scare, and I really do want to try cave carrot kimchi.#$b#Oh yes, I figured out that Lewis pointed me at George's bear trap.#$b#I have to admit that my world did get a little bigger that day.#$b#I'm still working on an appropriate 'thank-you gift' for the both of them!$h");
             });
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Characters"))
