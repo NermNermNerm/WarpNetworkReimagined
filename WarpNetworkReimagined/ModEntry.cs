@@ -38,6 +38,7 @@ public class ModEntry
     public readonly Return Return = new();
     public readonly CutScenes CutScenes = new();
     public readonly Resolver Resolver = new();
+    public readonly DwarfTalk DwarfTalk = new();
 
     public ModEntry() { }
 
@@ -65,6 +66,7 @@ public class ModEntry
         this.Return.Entry(this);
         this.CutScenes.Entry(this);
         this.Resolver.Entry(this);
+        this.DwarfTalk.Entry(this);
     }
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)

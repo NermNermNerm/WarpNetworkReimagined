@@ -58,7 +58,7 @@ public class CutScenes : ModLet
         mod.Helper.Events.GameLoop.DayEnding += this.OnDayEnding;
     }
 
-    private static bool NpcHasSpewedConversationTopic(string npcName, string convoTopic)
+    public static bool NpcHasSpewedConversationTopic(string npcName, string convoTopic)
     {
         return Game1.player.mailReceived.Contains(IF($"{npcName}_{convoTopic}"));
     }
