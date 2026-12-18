@@ -881,6 +881,15 @@ end");
                 data[ConvoTopicIds.GeorgeVisitLeah] = L("I'd like to study the troll more closely, but my grant terms forbid it.#$b#I think it's the insurance company talking.");
             });
         }
+        else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Elliot"))
+        {
+            e.Edit(editor =>
+            {
+                var data = editor.AsDictionary<string, string>().Data;
+                data[ConvoTopicIds.GeorgeVisitLeah] = L("George and Norvin... what a compelling pair of adversaries! One a stubborn knight tilting at shadows from his chair, the other a brooding guardian of the crossing...#$b#But soft—the REAL tragedy falls on the poor soul inveigled into the role of Rocinante.$h");
+                data[ConvoTopicIds.CookieTinReturned] = L("Evelyn's gift for George's mountain nemesis is truly touching.#$b#A peace! Forged through baked goods! May the truce prove as durable as the cookies.$h");
+            });
+        }
         else if (e.NameWithoutLocale.IsEquivalentTo("Characters/Dialogue/Maru"))
         {
             e.Edit(editor =>
